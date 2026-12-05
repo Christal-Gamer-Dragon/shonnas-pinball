@@ -1,4 +1,4 @@
-# Shonna's Pinball Arcade
+# Shonna's Pinball Party
 
 A pinball game made with love for Shonna. It has five tables (one is a secret), missions, a fruit cow collection, achievements and a leaderboard.
 
