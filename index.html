@@ -141,7 +141,7 @@ kbd{background:#fff2;border-radius:6px;padding:1px 7px;font:inherit;font-weight:
   <div class="how">
     <div><h3>Flippers</h3><p>Press <kbd>←</kbd> and <kbd>→</kbd> (or <kbd>Z</kbd> and <kbd>M</kbd>), or tap the left and right half of the screen. Turn on big buttons for two large flipper pads.</p></div>
     <div><h3>Launch the ball</h3><p>Press <kbd>Space</kbd> or any flipper, or just tap. You get 5 balls, and a ball that falls in its first 10 seconds comes back free.</p></div>
-    <div><h3>Extra fun</h3><p>Light all three top lanes for a bonus round with two balls and goodies to grab. Watch for lightning: a struck bumper is worth five times the points.</p></div>
+    <div><h3>Extra fun</h3><p>Light all three top lanes for a bonus round with two balls and goodies to grab. Watch for lightning: a struck bumper is worth three times the points. Every so often a surprise pops up, like a meteor shower or a strawberry rain: hit the things that appear for bonus points.</p></div>
   </div>
 </div></div>
 
@@ -156,7 +156,7 @@ kbd{background:#fff2;border-radius:6px;padding:1px 7px;font:inherit;font-weight:
 <div class="ov" id="coll"><div class="in">
   <button class="hb" id="bCollBack">Back to tables</button>
   <h1 style="margin-top:16px">Shonna's Cow Collection</h1>
-  <p class="sub">Beat your own best score on any table to win the next little fruit cow. You have <b id="cowN">0</b> of 12.</p>
+  <p class="sub">You have <b id="cowN">0</b> of 12. Win the next little fruit cow by: playing a table for the first time, finishing all 3 missions on a table, earning 3 daily gold stars, or beating your own best score (one cow per game for that).</p>
   <div class="cows" id="cowGrid"></div>
   <h2 class="sec">Achievements</h2>
   <p class="sub" id="achN"></p>
@@ -302,7 +302,7 @@ cars:{name:'Speedway Rush',tag:'Fast and heavy. Race 5 laps on the ramp, hit tur
 
 cows:{name:'Moo-tiful Fruit Farm',tag:'Gentle, with longer flippers, a sleepy cow, a smoothie to blend and a barn party.',grav:640,kick:520,
   bumps:[[140,238,20],[225,205,20],[310,238,20],[180,318,20],[270,318,20]],tg:[[62,345],[62,410],[388,345],[388,410]],mv:{y:500,amp:95,sp:.6},
-  hole:{x:225,y:410,pts:3000,word:'Moo! The milk bucket is full!'},lt:[18,28],fl:72,sleepy:[330,140],barn:[100,178],
+  hole:{x:225,y:410,pts:3000,word:'Moo! The milk bucket is full!'},lt:[18,28],fl:68,sleepy:[330,140],barn:[100,178],
   wall:'#a0675a',wall2:'#ffd6e0',lane:'#cfe7b4',sling:'#ffb3c7',flip:'#fff1f5',flipE:'#a0675a',ball:['#ffffff','#f2b8c8'],
   msgs:{mover:'Moo! Melon cow says hi!',jack:'Heart jackpot!',save:'Ball saved! The cows caught it.'},snd:'moo',boomCols:['#ff8fb8','#fff','#ffd966','#8fd3ff'],
   bg(c){c.fillStyle='#dcefc5';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.42)';for(let i=0;i<W;i+=40)c.fillRect(i,0,20,H);for(let j=0;j<H;j+=40)c.fillRect(0,j,W,20);
@@ -344,7 +344,7 @@ agent:{name:'Secret Agent: Golden Mission',tag:'Dodge the moving laser, crack th
 
 rock:{name:"Shonna's Rock Star Stage",tag:'The secret table. Fill the crowd meter and play guitar solos on the beat.',grav:860,kick:680,secret:true,
   bumps:[[150,250,25],[300,250,25],[225,320,25]],tg:[[95,410],[145,395],[305,395],[355,410]],mv:{y:470,amp:115,sp:.95},
-  hole:{x:350,y:175,pts:4000,word:'Amp cranked all the way up!'},lt:[8,14],fl:70,crowd:true,solo:true,
+  hole:{x:350,y:175,pts:4000,word:'Amp cranked all the way up!'},lt:[8,14],fl:68,crowd:true,solo:true,
   wall:'#ff3ea5',wall2:'#2a0033',lane:'#1a0322',sling:'#29e0ff',flip:'#ffffff',flipE:'#ff3ea5',ball:['#ffffff','#ff9ad1'],
   msgs:{mover:'Guitar solo!',jack:'Encore jackpot!',save:'Ball saved! The crowd caught it.'},snd:'riff',boomCols:['#ff3ea5','#29e0ff','#ffe14d','#fff'],
   bg(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14021f');g.addColorStop(1,'#3a0a24');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -381,9 +381,10 @@ const ACH=[
   ['rock','Backstage pass','Unlock the Rock Star Stage',()=>unlocked()],
   ['crowd','Crowd pleaser','Fill the crowd meter',G=>G.st.crowd>0],
   ['bonus','Bonus round hero','Finish a bonus round',G=>G.st.bonus>0],
+  ['surprise','Surprise catch','Hit something during a surprise event',G=>G.st.evhit>0],
   ['zap','Lightning catcher','Hit a lightning-charged bumper',G=>G.st.light>0],
   ['s50','Big scorer','Score 50,000 in one game',G=>G.score>=50000],
-  ['s200','Pinball wizard','Score 200,000 in one game',G=>G.score>=200000],
+  ['s200','Pinball wizard','Score 150,000 in one game',G=>G.score>=150000],
   ['cow1','First little cow','Win your first fruit cow',()=>D.cows>=1],
   ['cow6','Cow herd','Collect 6 fruit cows',()=>D.cows>=6],
   ['cow12','Whole herd','Collect all 12 fruit cows',()=>D.cows>=12],
@@ -391,10 +392,10 @@ const ACH=[
   ['daily7','Star week','Earn 7 daily gold stars',()=>Object.keys(D.daily||{}).length>=7]];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const CH=[['space','score',30000,'Score 30,000 on Alien Invasion'],['space','hole',2,'Blow up 2 aliens in the roundabout on Alien Invasion'],['space','mover',3,'Zap the flying saucer 3 times'],['space','warp',2,'Travel through the wormhole twice'],
-  ['cars','score',30000,'Score 30,000 on Speedway Rush'],['cars','turbo',4,'Hit 4 turbo boosts on Speedway Rush'],['cars','hole',1,'Make a pit stop on Speedway Rush'],['cars','mover',3,'Overtake the red race car 3 times'],
-  ['cows','score',30000,'Score 30,000 on the Fruit Farm'],['cows','hole',2,'Fill the milk bucket twice on the Fruit Farm'],['cows','wake',1,'Wake up the sleepy cow on the Fruit Farm'],['cows','mover',3,'Say hi to the melon cow 3 times'],
-  ['agent','score',30000,'Score 30,000 on Secret Agent'],['agent','hole',2,'Crack the vault twice on Secret Agent'],['agent','chase',1,'Escape through the hatch on Secret Agent'],['agent','mover',3,'Catch the briefcase 3 times']];
+const CH=[['space','score',25000,'Score 25,000 on Alien Invasion'],['space','hole',2,'Blow up 2 aliens in the roundabout on Alien Invasion'],['space','mover',3,'Zap the flying saucer 3 times'],['space','warp',2,'Travel through the wormhole twice'],
+  ['cars','score',25000,'Score 25,000 on Speedway Rush'],['cars','turbo',4,'Hit 4 turbo boosts on Speedway Rush'],['cars','hole',1,'Make a pit stop on Speedway Rush'],['cars','mover',3,'Overtake the red race car 3 times'],
+  ['cows','score',25000,'Score 25,000 on the Fruit Farm'],['cows','hole',2,'Fill the milk bucket twice on the Fruit Farm'],['cows','wake',1,'Wake up the sleepy cow on the Fruit Farm'],['cows','mover',3,'Say hi to the melon cow 3 times'],
+  ['agent','score',25000,'Score 25,000 on Secret Agent'],['agent','hole',2,'Crack the vault twice on Secret Agent'],['agent','chase',1,'Escape through the hatch on Secret Agent'],['agent','mover',3,'Catch the briefcase 3 times']];
 function todaysCh(){let h=7;for(const ch of today())h=(h*131+ch.charCodeAt(0))%1000003;return CH[h%CH.length]}
 function holiday(){if(D.holiday===false)return null;const d=new Date(),m=d.getMonth()+1,day=d.getDate();
   const f=new Date(d.getFullYear(),4,1).getDay(),md=1+(7-f)%7+7;
@@ -414,13 +415,13 @@ const MIS={
   cars:[['race',1,'Win a 5-lap race on the ramp'],['turbo',5,'Hit 5 turbo boosts'],['hole',2,'Make 2 pit stops']],
   cows:[['smoothie',1,'Make a smoothie: boop every fruit cow'],['wake',2,'Wake up the sleepy cow twice'],['barn',1,'Lock 2 balls in the barn for a party']],
   agent:[['code',1,'Crack the code: hit the diamonds in order'],['chase',3,'Make 3 getaways through the escape hatch'],['hole',3,'Crack the vault 3 times']],
-  rock:[['crowd',1,'Fill the crowd meter'],['solo',5,'Hit 5 glowing speakers during guitar solos'],['score',100000,'Score 100,000 points']]};
+  rock:[['crowd',1,'Fill the crowd meter'],['solo',5,'Hit 5 glowing speakers during guitar solos'],['score',75000,'Score 75,000 points']]};
 
 /* ---------- saved settings ---------- */
 let D={best:{},mis:{},music:true,sound:true,big:false,lb:{},name:'Shonna',toasts:true,daily:{},holiday:true};
 try{Object.assign(D,JSON.parse(localStorage.getItem('shonnaPinball')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('shonnaPinball',JSON.stringify(D))}catch(e){}};
-D.m2=D.m2||{};D.daily=D.daily||{};let HOL=null;D.ach=D.ach||{};D.played=D.played||{};D.cows=D.cows||0;const misDone=k=>D.m2[k]||(D.m2[k]=[0,0,0]);
+D.m2=D.m2||{};D.daily=D.daily||{};let HOL=null;D.ach=D.ach||{};D.played=D.played||{};D.cows=D.cows||0;D.cowW=D.cowW||{};const misDone=k=>D.m2[k]||(D.m2[k]=[0,0,0]);
 const totalDone=()=>KEYS.filter(k=>!T[k].secret).reduce((s,k)=>s+misDone(k).filter(Boolean).length,0);
 const unlocked=()=>totalDone()>=UNLOCK;
 const allDone=()=>KEYS.reduce((s,k)=>s+misDone(k).filter(Boolean).length,0);
@@ -440,8 +441,8 @@ function bake(th){if(th.cache)return th.cache;const cv=document.createElement('c
 /* ---------- game state ---------- */
 let th=T.space,G=null,paused=true;
 function fresh(key){const t=T[key];return{key,score:0,ball:1,lives:5,mult:1,lanes:[0,0,0],tg:t.tg.map(()=>0),bf:t.bumps.map(()=>0),chg:t.bumps.map(()=>0),sf:[0,0],mf:0,t:0,
-  bl:[],ready:true,save:0,freshBall:true,mq:[],msg:'',msgT:0,pops:[],parts:[],items:[],next:40000,mx:225,mdir:1,tgReset:0,lnReset:0,over:false,
-  st:{hole:0,mover:0,jack:0,bumps:0,turbo:0,bonus:0,light:0,abduct:0,warp:0,race:0,smoothie:0,wake:0,barn:0,code:0,chase:0,crowd:0,solo:0},lap:0,locked:0,awake:0,fruit:t.bumps.map(()=>0),code:0,laserX:225,laserOn:false,beamOn:false,solo:0,soloIdx:0,soloBeat:0,crowd:0,pitUsed:false,holeFx:0,bonusT:0,itemT:8,ltT:t.lt[0]+Math.random()*(t.lt[1]-t.lt[0]),bolt:null,flash:0,padLit:[0,0]}}
+  bl:[],ready:true,save:0,freshBall:true,mq:[],msg:'',msgT:0,pops:[],parts:[],items:[],next:40000,xb:0,mx:225,mdir:1,tgReset:0,lnReset:0,over:false,
+  st:{hole:0,mover:0,jack:0,bumps:0,turbo:0,bonus:0,light:0,abduct:0,warp:0,race:0,smoothie:0,wake:0,barn:0,code:0,chase:0,crowd:0,solo:0,events:0,evhit:0},ev:{on:null,objs:[],wait:35+Math.random()*30,last:''},lap:0,locked:0,awake:0,fruit:t.bumps.map(()=>0),code:0,laserX:225,laserOn:false,beamOn:false,solo:0,soloIdx:0,soloBeat:0,crowd:0,pitUsed:false,holeFx:0,bonusT:0,itemT:8,ltT:t.lt[0]+Math.random()*(t.lt[1]-t.lt[0]),bolt:null,flash:0,padLit:[0,0]}}
 
 /* ---------- sound and music ---------- */
 let AC=null,NOISE=null,DIST=null;
@@ -505,23 +506,74 @@ function hitSeg(b,ax,ay,bx,by,rad,e){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let 
   const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}return{nx,ny,vn}}
 function hitCirc(b,cx,cy,r,e,mvx=0){let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny),m=R+r;if(d>=m||d<1e-6)return null;nx/=d;ny/=d;b.x=cx+nx*m;b.y=cy+ny*m;
   const vn=(b.vx-mvx)*nx+b.vy*ny;if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}return{nx,ny,vn}}
-function add(n,x,y){const v=n*G.mult*(G.bonusT>0?2:1);G.score+=v;if(th.crowd&&G.bl.length){G.crowd+=n/200;if(G.crowd>=100){G.crowd=0;G.st.crowd++;say('The crowd goes wild!');SFX.cheer();if(G.bonusT<=0)startBonus()}}G.pops.push({x,y,txt:'+'+fmt(v),t:0});
-  if(G.score>=G.next){G.lives++;G.next+=40000;say('Extra ball!');SFX.jack()}}
+/* PTS scales every award: the numbers in the code are 'raw', what she sees is raw x PTS. Keeps scores in the tens of thousands. */
+const PTS=.2;
+function add(n,x,y){n=Math.max(10,Math.round(n*PTS/10)*10);const v=n*(G.mult+((G.bonusT>0||(G.ev.on&&G.ev.on.boost))?1:0));G.score+=v;if(th.crowd&&G.bl.length){G.crowd+=n/40;if(G.crowd>=100){G.crowd=0;G.st.crowd++;say('The crowd goes wild!');SFX.cheer();if(G.bonusT<=0)startBonus()}}G.pops.push({x,y,txt:'+'+fmt(v),t:0});
+  if(G.score>=G.next&&G.xb<2){G.lives++;G.xb++;G.next=100000;say('Extra ball!');SFX.jack()}}
 function say(m){G.mq.push(m);if(G.mq.length>4)G.mq.shift()}
+const MAXB=4,room=()=>Math.max(0,MAXB-G.bl.length-(G.ready?1:0));
 const newBall=(x,y,vx,vy,inLane)=>({x,y,vx,vy,inLane,still:0,cap:null,cool:0,pc:0,rc:0,wc:0,ramp:null,beam:null});
 
-function startBonus(){G.bonusT=20;G.itemT=.5;say('BONUS ROUND! Two balls and double points!');SFX.jack();G.flash=.5;
-  G.bl.push(newBall(225,70,(Math.random()-.5)*300,60,false))}
+function startBonus(){if(G.t<G.bonusCool)return;G.bonusCool=G.t+80;G.bonusT=20;G.itemT=.5;say('BONUS ROUND! Two balls and an extra score boost!');SFX.jack();G.flash=.5;
+  if(room()>0)G.bl.push(newBall(225,70,(Math.random()-.5)*300,60,false))}
 function strike(){const i=Math.floor(Math.random()*th.bumps.length),[x,y]=th.bumps[i];G.chg[i]=10;const pts=[];let px=x+(Math.random()-.5)*120,py=0;
-  for(let k=0;k<=9;k++){pts.push([px,py]);py=y*(k+1)/9;px=x+(Math.random()-.5)*50*(1-k/9)}pts[9]=[x,y];G.bolt={pts,t:.5};G.flash=.6;SFX.thunder();say('Lightning! That bumper is worth 5x!')}
-function bumpExtra(i,x,y,r){if(th===T.cows){G.fruit[i]=1;if(G.fruit.every(Boolean)){G.fruit=G.fruit.map(()=>0);G.st.smoothie++;add(10000,225,300);say('Smoothie time! You booped every fruit cow!');SFX.jack();G.flash=.3}}
+  for(let k=0;k<=9;k++){pts.push([px,py]);py=y*(k+1)/9;px=x+(Math.random()-.5)*50*(1-k/9)}pts[9]=[x,y];G.bolt={pts,t:.5};G.flash=.6;SFX.thunder();say('Lightning! That bumper is worth 3x!')}
+function bumpExtra(i,x,y,r){if(th===T.cows){G.fruit[i]=1;if(G.fruit.every(Boolean)){G.fruit=G.fruit.map(()=>0);G.st.smoothie++;add(6000,225,300);say('Smoothie time! You booped every fruit cow!');SFX.jack();G.flash=.3}}
   if(G.solo>0&&i===G.soloIdx){add(3000,x,y-r-26);G.st.solo++;say('Rocking!');SFX.riff();const n=th.bumps.length;G.soloIdx=(i+1+Math.floor(Math.random()*(n-1)))%n;G.soloBeat=60/142*2}}
-function abductionMB(){say('Abduction multiball!');SFX.jack();G.flash=.4;for(let k=0;k<2;k++)G.bl.push({...newBall(G.mx+(k?24:-24),th.mv.y+42,(k?1:-1)*200,150,false),cool:1.5})}
-function rampDone(){if(th.ramp.key==='lap'){G.lap++;add(1500,100,500);SFX.vroom();if(G.lap>=5){G.lap=0;G.st.race++;add(25000,225,300);say('Checkered flag! You won the race!');SFX.jack();G.flash=.5}else say('Lap '+G.lap+' of 5!')}
-  else{G.st.chase++;add(2000,60,240);SFX.spy();if(G.st.chase%3===0){add(20000,225,300);say('You escaped! Getaway complete!');SFX.jack();G.flash=.4}else say('Getaway run '+(G.st.chase%3)+' of 3!')}}
+function abductionMB(){say('Abduction multiball!');SFX.jack();G.flash=.4;for(let k=0;k<Math.min(2,room());k++)G.bl.push({...newBall(G.mx+(k?24:-24),th.mv.y+42,(k?1:-1)*200,150,false),cool:1.5})}
+function rampDone(){if(th.ramp.key==='lap'){G.lap++;add(1500,100,500);SFX.vroom();if(G.lap>=5){G.lap=0;G.st.race++;add(12000,225,300);say('Checkered flag! You won the race!');SFX.jack();G.flash=.5}else say('Lap '+G.lap+' of 5!')}
+  else{G.st.chase++;add(2000,60,240);SFX.spy();if(G.st.chase%3===0){add(10000,225,300);say('You escaped! Getaway complete!');SFX.jack();G.flash=.4}else say('Getaway run '+(G.st.chase%3)+' of 3!')}}
 function spawnItem(){for(let k=0;k<25;k++){const x=75+Math.random()*300,y=150+Math.random()*360;const h=th.hole;
   if(th.bumps.some(([bx,by,r])=>Math.hypot(x-bx,y-by)<r+28)||th.tg.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<34)||Math.hypot(x-h.x,y-h.y)<46||Math.abs(y-th.mv.y)<30)continue;
   G.items.push({x,y,t:0,life:G.bonusT>0?6:8});return}}
+
+/* ---------- rare random events ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function evObj(o){G.ev.objs.push({t:0,life:14,r:14,pts:500,got:0,vx:0,vy:0,...o})}
+const EVS={
+ space:[{n:'meteor',msg:'Meteor shower! Hit the glowing rocks!',dur:10,go(){for(let k=0;k<6;k++)evObj({kind:'rock',x:rnd(-120,200),y:rnd(-260,-40)-k*60,vx:rnd(90,150),vy:rnd(110,160),r:13,pts:750})},snd:()=>SFX.thunder()},
+   {n:'mother',msg:'The mothership is passing over! Hit it for 600!',dur:12,dim:.45,go(){evObj({kind:'ship',x:-90,y:118,vx:48,r:30,pts:3000,life:12})},snd:()=>tone(90,2.5,'sawtooth',.05,60)}],
+ cars:[{n:'rain',msg:'Rainstorm! Yellow flag, the track is slick and slow.',dur:12,slow:.78,snd:()=>SFX.thunder()},
+   {n:'police',msg:'Police chase! Bump the police car for 600!',dur:12,go(){evObj({kind:'cop',x:225,y:-30,r:16,pts:3000,life:12})},snd:()=>{for(let k=0;k<4;k++){tone(700,.25,'square',.04,0,k*.5);tone(950,.25,'square',.04,0,k*.5+.25)}}}],
+ cows:[{n:'stampede',msg:'Tiny cow stampede! Boop them as they run by!',dur:10,go(){for(let k=0;k<5;k++)evObj({kind:'calf',x:-30-k*55,y:rnd(520,560),vx:95,r:13,pts:500,ci:k%12})},snd:()=>SFX.moo()},
+   {n:'fruit',msg:'It is raining strawberries! Catch them!',dur:12,go(){for(let k=0;k<8;k++)evObj({kind:'berry',x:rnd(70,380),y:-20-k*70,vy:rnd(55,75),r:12,pts:500})},snd:()=>SFX.lane()},
+   {n:'rainbow',msg:'Rainbow! Points are boosted for 12 seconds.',dur:12,boost:1,snd:()=>SFX.cheer()}],
+ agent:[{n:'blackout',msg:'Blackout! Follow the spotlight. Points are boosted in the dark.',dur:10,dark:1,boost:1,snd:()=>tone(200,.6,'sawtooth',.06,60)},
+   {n:'hench',msg:'A henchman popped up! Knock him over for 500!',dur:12,go(){const[x,y]=evSpot();evObj({kind:'hench',x,y,r:16,pts:2500,life:12})},snd:()=>SFX.spy()},
+   {n:'bomb',msg:'Ticking bomb! Hit it within 15 seconds to defuse it!',dur:15,go(){const[x,y]=evSpot();evObj({kind:'bomb',x,y,r:15,pts:5000,life:15})},snd:()=>SFX.spy()}],
+ rock:[{n:'fireworks',msg:'Fireworks and smoke! Points are boosted for 10 seconds.',dur:10,boost:1,smoke:1,snd:()=>SFX.cheer()},
+   {n:'roses',msg:'A fan is throwing roses! Catch them!',dur:10,go(){for(let k=0;k<5;k++){const L=k%2==0;evObj({kind:'rose',x:L?10:440,y:rnd(560,620)+k*20,vx:(L?1:-1)*rnd(120,180),vy:rnd(-430,-360),g:260,r:12,pts:750,life:6})}},snd:()=>SFX.cheer()}]};
+function evSpot(){for(let k=0;k<40;k++){const x=rnd(90,360),y=rnd(250,500);if(!th.bumps.some(([bx,by,r])=>Math.hypot(x-bx,y-by)<r+34)&&!th.tg.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<40)&&Math.hypot(x-th.hole.x,y-th.hole.y)>50&&Math.abs(y-th.mv.y)>36)return[x,y]}return[225,470]}
+function evStep(dt){const E=G.ev;
+  if(E.on){E.left-=dt;if(E.on.n==='fireworks'&&Math.random()<dt*2.2)boom(G,rnd(70,380),rnd(90,300),['#ff4fa0','#ffe14d','#58e0ff','#fff','#7ed957'],30);
+    if(E.left<=0||(E.on.go&&!E.objs.length&&E.left<E.on.dur-1)){if(E.on.n==='bomb'&&E.objs.length)say('The bomb fizzled out. Phew!');E.on=null;E.objs=[];E.wait=rnd(55,100)}}
+  else if(G.bl.length&&G.bonusT<=0&&(E.wait-=dt)<=0){const L=EVS[G.key];let ev=L[Math.floor(Math.random()*L.length)];if(ev.n===E.last&&L.length>1)ev=L[(L.indexOf(ev)+1)%L.length];
+    E.on=ev;E.last=ev.n;E.left=ev.dur;E.objs=[];G.st.events++;if(ev.go)ev.go();say(ev.msg);ev.snd&&ev.snd()}
+  for(const o of E.objs){o.t+=dt;if(o.kind==='cop'&&G.bl.length){const b=G.bl[0],dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||1;o.vx+=(dx/d*110-o.vx)*dt*2;o.vy+=(dy/d*110-o.vy)*dt*2}
+    if(o.g)o.vy+=o.g*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.kind==='cop'){o.x=Math.max(40,Math.min(410,o.x));o.y=Math.max(60,Math.min(640,o.y))}}
+  E.objs=E.objs.filter(o=>!o.got&&o.t<o.life&&o.x>-400&&o.x<560&&o.y<760)}
+function evHit(b){if(b.inLane)return;for(const o of G.ev.objs)if(!o.got&&o.y>-10&&Math.hypot(b.x-o.x,b.y-o.y)<R+o.r){o.got=1;add(o.pts,o.x,o.y-20);G.st.evhit++;
+  boom(G,o.x,o.y,th.boomCols,14);tone(1200,.1,'triangle',.07);tone(1600,.12,'triangle',.06,0,.07);
+  if(o.kind==='bomb'){say('Bomb defused! +1,000');SFX.jack()}else if(o.kind==='cop'){say('You out-ran the police!');SFX.vroom()}else if(o.kind==='ship'){say('Mothership zapped!');SFX.jack()}else if(o.kind==='hench'){say('Henchman down!');SFX.spy()}}}
+function evDraw(c,S){const E=S.ev;if(!E)return;const on=E.on;
+  if(on&&on.n==='rainbow'){c.save();c.globalAlpha=.35;['#ff4b4b','#ff9a3c','#ffe14d','#7ed957','#58b4ff','#a77bf0'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=10;c.beginPath();c.arc(225,560,300-i*10,PI,0);c.stroke()});c.restore()}
+  if(on&&on.n==='rain'){c.save();c.strokeStyle='rgba(180,210,255,.45)';c.lineWidth=1.5;c.beginPath();for(let k=0;k<70;k++){const x=(k*67+S.t*90)%480,y=(k*131+S.t*700)%800;c.moveTo(x,y);c.lineTo(x-4,y+16)}c.stroke();
+    c.fillStyle='#ffd23f';c.fillRect(12,200,10,22);c.fillRect(428,200,10,22);c.restore()}
+  if(on&&on.dim){c.fillStyle=`rgba(0,0,20,${on.dim})`;c.fillRect(0,0,W,H)}
+  for(const o of E.objs){const x=o.x,y=o.y;c.save();
+    if(o.kind==='rock'){c.strokeStyle='rgba(255,170,60,.5)';c.lineWidth=6;c.beginPath();c.moveTo(x,y);c.lineTo(x-o.vx*.25,y-o.vy*.25);c.stroke();glow(c,x,y,24,'rgba(255,150,50,.6)');c.fillStyle='#b5651d';c.beginPath();c.arc(x,y,11,0,7);c.fill();c.fillStyle='#ffcf4a';c.beginPath();c.arc(x-3,y-3,4,0,7);c.fill()}
+    else if(o.kind==='ship'){glow(c,x,y,60,'rgba(120,255,200,.35)');c.fillStyle='#8a94a6';c.beginPath();c.ellipse(x,y,58,16,0,0,7);c.fill();c.fillStyle='#bfe8ff';c.beginPath();c.ellipse(x,y-10,22,13,0,PI,0);c.fill();for(let k=-2;k<=2;k++){c.fillStyle=Math.floor(S.t*6+k)%2?'#ffe14d':'#7dffa1';c.beginPath();c.arc(x+k*20,y+4,3.5,0,7);c.fill()}}
+    else if(o.kind==='cop'){c.translate(x,y);c.fillStyle='#fff';c.fillRect(-12,-18,24,36);c.fillStyle='#1b2a4a';c.fillRect(-12,-6,24,12);c.fillStyle=Math.floor(S.t*8)%2?'#ff2a2a':'#2a6bff';c.fillRect(-9,-14,8,5);c.fillStyle=Math.floor(S.t*8)%2?'#2a6bff':'#ff2a2a';c.fillRect(1,-14,8,5);glow(c,0,-12,26,Math.floor(S.t*8)%2?'rgba(255,40,40,.35)':'rgba(40,100,255,.35)')}
+    else if(o.kind==='calf'){const k=COWS[o.ci];c.translate(x,y+Math.abs(Math.sin(o.t*12))*-4);cow(c,0,0,12,k[1],k[2],k[3])}
+    else if(o.kind==='berry'){c.fillStyle='#ff3b5c';c.beginPath();c.moveTo(x-10,y-6);c.quadraticCurveTo(x,y-12,x+10,y-6);c.quadraticCurveTo(x+8,y+10,x,y+13);c.quadraticCurveTo(x-8,y+10,x-10,y-6);c.fill();c.fillStyle='#4caf50';c.beginPath();c.ellipse(x,y-9,7,3,0,0,7);c.fill();c.fillStyle='#ffe14d';[[-4,-1],[3,0],[0,5]].forEach(([a,b2])=>{c.beginPath();c.arc(x+a,y+b2,1.2,0,7);c.fill()})}
+    else if(o.kind==='hench'){const s=Math.min(1,o.t*4);c.translate(x,y+18*(1-s));c.fillStyle='#222';c.fillRect(-11,-4,22,24);c.fillStyle='#f1c27d';c.beginPath();c.arc(0,-12,9,0,7);c.fill();c.fillStyle='#111';c.fillRect(-10,-22,20,5);c.fillRect(-7,-14,14,3);c.strokeStyle='#ffe14d';c.lineWidth=2;c.beginPath();c.arc(0,0,22,0,7);c.stroke()}
+    else if(o.kind==='bomb'){const left=Math.ceil(o.life-o.t);glow(c,x,y,30,`rgba(255,60,60,${.3+.2*Math.sin(S.t*12)})`);c.fillStyle='#222';c.beginPath();c.arc(x,y,14,0,7);c.fill();c.strokeStyle='#c98a3a';c.lineWidth=3;c.beginPath();c.moveTo(x+8,y-10);c.quadraticCurveTo(x+16,y-22,x+10,y-26);c.stroke();
+      if(Math.floor(S.t*10)%2){c.fillStyle='#ffe14d';c.beginPath();c.arc(x+10,y-27,3,0,7);c.fill()}c.fillStyle='#fff';c.font='700 13px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(left,x,y+1)}
+    else if(o.kind==='rose'){c.translate(x,y);c.rotate(o.t*6);c.strokeStyle='#2e8b3a';c.lineWidth=2.5;c.beginPath();c.moveTo(0,4);c.lineTo(0,18);c.stroke();c.fillStyle='#e8174a';c.beginPath();c.arc(0,0,8,0,7);c.fill();c.strokeStyle='#9c0d31';c.lineWidth=1.5;c.beginPath();c.arc(0,0,4,0,5);c.stroke()}
+    c.restore()}
+  if(on&&on.smoke){c.save();for(let k=0;k<7;k++){const x=(k*80+S.t*20)%560-40,y=640+Math.sin(S.t+k)*14;glow(c,x,y,90,'rgba(220,220,240,.22)')}c.restore()}
+  if(on&&on.dark){const b=S.bl[0],x=b?b.x:225,y=b?b.y:600,g=c.createRadialGradient(x,y,30,x,y,130);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.82)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(on&&on.n==='rain'){c.font='700 14px Fredoka,sans-serif';c.textAlign='center';c.fillStyle='#ffd23f';c.fillText('YELLOW FLAG',225,206)}}
 
 function step(dt){
   G.t+=dt;
@@ -534,16 +586,17 @@ function step(dt){
   if(G.solo>0){G.solo-=dt;if((G.soloBeat-=dt)<=0){G.soloBeat=60/142*2;G.soloIdx=(G.soloIdx+1)%th.bumps.length}}G.padLit[0]=Math.max(0,G.padLit[0]-dt);G.padLit[1]=Math.max(0,G.padLit[1]-dt);
   if(G.tgReset>0&&(G.tgReset-=dt)<=0){G.tg=G.tg.map(()=>0);G.code=0}
   if(G.lnReset>0&&(G.lnReset-=dt)<=0)G.lanes=[0,0,0];
+  evStep(dt);
   if(G.bl.length){
     if((G.ltT-=dt)<=0){strike();G.ltT=th.lt[0]+Math.random()*(th.lt[1]-th.lt[0])}
     if((G.itemT-=dt)<=0){spawnItem();G.itemT=G.bonusT>0?1.3:10+Math.random()*6}
     if(G.bonusT>0&&(G.bonusT-=dt)<=0){G.st.bonus++;add(5000,225,300);say('Bonus round complete!');SFX.jack()}}
   for(const it of G.items)it.t+=dt;if(G.items.length)G.items=G.items.filter(it=>it.t<it.life);
-  for(const b of [...G.bl])ballStep(b,dt,mvx);
+  {const sl=G.ev.on&&G.ev.on.slow||1;for(const b of [...G.bl])ballStep(b,dt*sl,mvx)}
   if(!G.bl.length&&!G.ready){
-    if(G.t<G.save){G.ready=true;say(th.msgs.save);SFX.lane()}
+    if(G.t<G.save){G.save=0;G.ready=true;say(th.msgs.save);SFX.lane()}
     else if(th.pit&&!G.pitUsed){G.pitUsed=true;G.ready=true;say('Pit crew save! Back in the race.');SFX.vroom()}
-    else{SFX.drain();G.bonusT=0;G.ball++;if(G.ball>G.lives){endGame()}else{G.ready=true;G.freshBall=true;say('Ball '+G.ball+' of '+G.lives)}}}
+    else{SFX.drain();G.bonusT=0;G.mult=1;G.ball++;if(G.ball>G.lives){endGame()}else{G.ready=true;G.freshBall=true;say('Ball '+G.ball+' of '+G.lives)}}}
 }
 function ballStep(b,dt,mvx){
   const h=th.hole;
@@ -560,25 +613,26 @@ function ballStep(b,dt,mvx){
   for(const s of segs){if(s.gate&&b.inLane)continue;const r=hitSeg(b,s.ax,s.ay,s.bx,s.by,0,s.e);
     if(r&&s.kick&&r.vn<-30){b.vx+=r.nx*520;b.vy+=r.ny*520;G.sf[s.side]=.15;add(10,b.x,b.y-14);SFX.sling()}}
   for(const f of fl){const tx=f.x+Math.cos(f.a)*f.len,ty=f.y+Math.sin(f.a)*f.len;const dx=tx-f.x,dy=ty-f.y;let t=((b.x-f.x)*dx+(b.y-f.y)*dy)/(f.len*f.len);t=t<0?0:t>1?1:t;
-    const px=f.x+t*dx,py=f.y+t*dy;let nx=b.x-px,ny=b.y-py;const d=Math.hypot(nx,ny),m=R+9;if(d<m&&d>1e-6){nx/=d;ny/=d;b.x=px+nx*m;b.y=py+ny*m;
+    const px=f.x+t*dx,py=f.y+t*dy;let nx=b.x-px,ny=b.y-py;const d=Math.hypot(nx,ny),m=R+9-3*t;if(d<m&&d>1e-6){nx/=d;ny/=d;b.x=px+nx*m;b.y=py+ny*m;
       const sx=-f.w*(py-f.y),sy=f.w*(px-f.x),vn=(b.vx-sx)*nx+(b.vy-sy)*ny;if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny}}}
   th.bumps.forEach(([x,y,r],i)=>{const c=hitCirc(b,x,y,r,.6);if(c){const vn=b.vx*c.nx+b.vy*c.ny,out=Math.max(th.kick,vn);b.vx+=c.nx*(out-vn);b.vy+=c.ny*(out-vn);
-    if(G.bf[i]<.05){const ch=G.chg[i]>0;add(ch?500:100,x,y-r-8);G.st.bumps++;bumpExtra(i,x,y,r);if(ch){G.st.light++;boom(G,x,y,['#fff','#ffe14d','#8fd3ff'],14);tone(1600,.12,'sawtooth',.05,400)}else SFX.bump()}G.bf[i]=.18}});
+    if(G.bf[i]<.05){const ch=G.chg[i]>0;add(ch?300:100,x,y-r-8);G.st.bumps++;bumpExtra(i,x,y,r);if(ch){G.st.light++;boom(G,x,y,['#fff','#ffe14d','#8fd3ff'],14);tone(1600,.12,'sawtooth',.05,400)}else SFX.bump()}G.bf[i]=.18}});
   th.tg.forEach(([x,y],i)=>{const c=hitCirc(b,x,y,TR,.55);if(c&&c.vn<-30&&!G.tg[i]&&G.tgReset<=0){if(th.code&&i!==G.code){add(100,x,y-22);tone(300,.08,'square',.04);return}G.tg[i]=1;if(th.code)G.code++;add(500,x+(x<225?30:-30),y);SFX.target();
-    if(G.tg.every(Boolean)){add(5000,225,470);G.st.jack++;if(th.code){G.st.code++;add(10000,225,430);say('Code cracked!')}G.mult=Math.min(5,G.mult+1);say(th.msgs.jack+' Score x'+G.mult);SFX.jack();G.tgReset=1.2}}});
+    if(G.tg.every(Boolean)){add(3000,225,470);G.st.jack++;if(th.code){G.st.code++;add(5000,225,430);say('Code cracked!')}G.mult=Math.min(3,G.mult+1);say(th.msgs.jack+' Score x'+G.mult);SFX.jack();G.tgReset=1.2}}});
   LANE.forEach(([x,y],i)=>{if(!G.lanes[i]&&G.lnReset<=0&&Math.hypot(b.x-x,b.y-y)<R+12){G.lanes[i]=1;add(200,x,y+24);SFX.lane();
     if(G.lanes.every(Boolean)){add(2000,225,150);G.lnReset=1;if(G.bonusT<=0)startBonus();else say('Lanes lit again!')}}});
-  {const c=hitCirc(b,G.mx,th.mv.y,22,.7,mvx);if(c){b.vx+=c.nx*280;b.vy+=c.ny*280;if(G.mf<=0){add(1000,G.mx,th.mv.y-35);G.st.mover++;say(th.msgs.mover);SFX[th.snd]();if(th.solo&&G.solo<=0){G.solo=12;G.soloBeat=60/142*2;say('Hit the glowing speaker on the beat!')}}G.mf=.6}}
+  {const c=hitCirc(b,G.mx,th.mv.y,22,.7,mvx);if(c){b.vx+=c.nx*280;b.vy+=c.ny*280;if(G.mf<=0){add(600,G.mx,th.mv.y-35);G.st.mover++;say(th.msgs.mover);SFX[th.snd]();if(th.solo&&G.solo<=0){G.solo=12;G.soloBeat=60/142*2;say('Hit the glowing speaker on the beat!')}}G.mf=.6}}
   if(th.pads)th.pads.forEach(([x,y],i)=>{if(b.pc<=0&&Math.hypot(b.x-x,b.y-y)<R+14){b.vy=Math.min(b.vy,-1000);b.vx*=.4;b.pc=.8;G.padLit[i]=.5;G.st.turbo++;add(250,x,y-20);say('Turbo boost!');SFX.vroom()}});
   if(th.laser&&G.laserOn)hitSeg(b,G.laserX,380,G.laserX,462,3,.8);
   if(th.sleepy){const[sx,sy]=th.sleepy,c=hitCirc(b,sx,sy,18,.6);if(c&&c.vn<-30){if(G.awake<=0){G.awake=15;G.st.wake++;add(2000,sx,sy-34);say('The sleepy cow woke up! Moo!');SFX.moo()}else if(G.mf<=0){add(100,sx,sy-30)}}}
   if(th.ramp&&b.rc<=0&&(th.ramp.hidden||b.vy<-150)&&Math.hypot(b.x-th.ramp.in[0],b.y-th.ramp.in[1])<R+12){b.ramp={i:0,s:0};tone(300,.4,'sawtooth',.04,900,0,1800);return}
-  if(th.portals&&b.wc<=0)for(let k=0;k<2;k++){const[px,py]=th.portals[k];if(Math.hypot(b.x-px,b.y-py)<R+10){const[qx,qy]=th.portals[1-k];b.x=qx;b.y=qy;b.vx=(qx<225?1:-1)*(150+Math.random()*200);b.vy=-650;b.wc=1.2;G.st.warp++;add(1500,qx,qy-30);say('Wormhole warp!');boom(G,px,py,['#c77dff','#58e0ff','#fff'],16);boom(G,qx,qy,['#c77dff','#58e0ff','#fff'],16);tone(200,.5,'sine',.08,1600);break}}
-  if(th.beam&&G.beamOn&&b.cool<=0&&!b.inLane){const dy=b.y-th.mv.y;if(dy>12&&dy<130&&Math.abs(b.x-G.mx)<18+dy*.3){b.beam={t:0};G.st.abduct++;add(2000,G.mx,th.mv.y-35);say('Abducted by the UFO!');tone(500,1.2,'sine',.06,1500);if(G.st.abduct%3===0)abductionMB();return}}
+  if(th.portals&&b.wc<=0)for(let k=0;k<2;k++){const[px,py]=th.portals[k];if(Math.hypot(b.x-px,b.y-py)<R+10){const[qx,qy]=th.portals[1-k];b.x=qx;b.y=qy;b.vx=(qx<225?1:-1)*(150+Math.random()*200);b.vy=-650;b.wc=1.2;G.st.warp++;add(800,qx,qy-30);say('Wormhole warp!');boom(G,px,py,['#c77dff','#58e0ff','#fff'],16);boom(G,qx,qy,['#c77dff','#58e0ff','#fff'],16);tone(200,.5,'sine',.08,1600);break}}
+  if(th.beam&&G.beamOn&&b.cool<=0&&!b.inLane){const dy=b.y-th.mv.y;if(dy>12&&dy<130&&Math.abs(b.x-G.mx)<18+dy*.3){b.beam={t:0};G.st.abduct++;add(1200,G.mx,th.mv.y-35);say('Abducted by the UFO!');tone(500,1.2,'sine',.06,1500);if(G.st.abduct%3===0)abductionMB();return}}
   if(th.barn&&b.cool<=0){const[bx,by]=th.barn;if(Math.hypot(b.x-bx,b.y-by)<22){G.bl.splice(G.bl.indexOf(b),1);G.locked++;add(2500,bx,by-40);SFX.moo();
-    if(G.locked>=2){G.locked=0;G.st.barn++;say('Barn party multiball!');SFX.jack();G.flash=.4;for(let k=0;k<3;k++)G.bl.push({...newBall(bx-20+k*20,by+36+k*4,(k-1)*220,200,false),cool:1.5})}
+    if(G.locked>=2){G.locked=0;G.st.barn++;say('Barn party multiball!');SFX.jack();G.flash=.4;const nb=Math.max(1,Math.min(3,room()+1));for(let k=0;k<nb;k++)G.bl.push({...newBall(bx-20+k*20,by+36+k*4,(k-1)*220,200,false),cool:1.5})}
     else{say('Ball locked in the barn! Lock one more.');G.ready=true}return}}
   if(b.cool<=0&&!b.inLane&&Math.hypot(b.x-h.x,b.y-h.y)<20){b.cap={t:0,a0:Math.atan2(b.y-h.y,b.x-h.x)};G.st.hole++;add(h.pts,h.x,h.y-36);say(h.word);G.holeFx=1.5;boom(G,h.x,h.y,th.boomCols,30);G.flash=.25;SFX.jack();return}
+  evHit(b);
   for(const it of G.items)if(it.t<it.life&&Math.hypot(b.x-it.x,b.y-it.y)<R+14){it.life=0;add(750,it.x,it.y-18);boom(G,it.x,it.y,th.boomCols,10);tone(1320,.1,'triangle',.07);tone(1760,.12,'triangle',.06,0,.07)}
   const sp=Math.hypot(b.vx,b.vy);if(sp>1750){b.vx*=1750/sp;b.vy*=1750/sp}
   if(b.inLane&&b.x<425)b.inLane=false;
@@ -649,6 +703,7 @@ function render(c,S,preview){
   for(const b of S.bl){if(b.ramp&&th.ramp.hidden){glow(c,b.x,b.y,16,'rgba(255,60,60,.8)');c.fillStyle='#fff';c.beginPath();c.arc(b.x,b.y,3,0,7);c.fill()}else drawBall(c,b.x,b.y)}
   for(const p of S.parts){c.globalAlpha=Math.max(0,1-p.t/p.life);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}c.globalAlpha=1;
   if(S.bolt){c.save();c.globalAlpha=Math.min(1,S.bolt.t*3);c.strokeStyle='#bfe8ff';c.shadowColor='#8fd3ff';c.shadowBlur=18;c.lineWidth=5;c.lineJoin='round';c.beginPath();S.bolt.pts.forEach(([x,y])=>c.lineTo(x,y));c.stroke();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore()}
+  evDraw(c,S);
   if(preview)return;
   if(S.flash>0){c.fillStyle=`rgba(255,255,255,${S.flash*.5})`;c.fillRect(0,0,W,H)}
   c.textAlign='center';c.textBaseline='middle';
@@ -681,15 +736,20 @@ const fitObs=new ResizeObserver(fit);fitObs.observe($('wrap'));
 
 /* ---------- missions ---------- */
 const prog=(m,S)=>m[0]==='score'?S.score:S.st[m[0]];
-function misCheck(){const done=misDone(G.key);MIS[G.key].forEach((m,i)=>{if(!done[i]&&prog(m,G)>=m[1]){const was=unlocked();done[i]=1;save();G.score+=5000;say('Mission complete: '+m[2]+'! +5,000');SFX.jack();G.flash=.3;
+function misCheck(){const done=misDone(G.key);MIS[G.key].forEach((m,i)=>{if(!done[i]&&prog(m,G)>=m[1]){const was=unlocked();done[i]=1;save();G.score+=1000;say('Mission complete: '+m[2]+'! +1,000');SFX.jack();G.flash=.3;
   if(!was&&unlocked())say("You unlocked Shonna's Rock Star Stage!")}})}
-function renderEarn(){const e=$('ovEarn');let h='';if(G.cowIdx!==undefined){const k=COWS[G.cowIdx];h+=`<div class="won"><canvas id="wonCow" width="240" height="240"></canvas><b>You won the ${esc(k[0])}!</b><span>${D.cows} of 12 in your collection</span></div>`}
+function renderEarn(){const e=$('ovEarn');let h='';const cl=G.cowList||[];
+  cl.forEach(([i,why],n)=>{const k=COWS[i];h+=`<div class="won"><canvas class="wonCow" width="240" height="240"></canvas><b>You won the ${esc(k[0])}!</b><span>${esc(why)} · ${i+1} of 12 in your collection</span></div>`});
   if(G.earned&&G.earned.length)h+=`<ul class="ml">${G.earned.map(([t,d])=>`<li class="done"><span><b>${esc(t)}</b><br>${esc(d)}</span><em>New</em></li>`).join('')}</ul>`;e.innerHTML=h;
-  if(G.cowIdx!==undefined){const k=COWS[G.cowIdx],c=$('wonCow').getContext('2d');heart(c,120,124,200,'#ffd6e4');cow(c,120,128,72,k[1],k[2],k[3]);SFX.jack()}}
+  e.querySelectorAll('.wonCow').forEach((cv,n)=>{const k=COWS[cl[n][0]],c=cv.getContext('2d');heart(c,120,124,200,'#ffd6e4');cow(c,120,128,72,k[1],k[2],k[3])});if(cl.length)SFX.jack()}
+function giveCow(why,msg){if(D.cows>=COWS.length)return;const i=D.cows;D.cows++;save();(G.cowList=G.cowList||[]).push([i,why]);toast((msg?msg+' ':'')+'You won a fruit cow. See it after the game.')}
 function toast(t){if(D.toasts===false)return;(G.tq=G.tq||[]).push(t)}
-function dailyCheck(){if(!G.dailyCh||D.daily[today()])return;const[,st,n]=G.dailyCh;if((st==='score'?G.score:G.st[st])>=n){D.daily[today()]=1;save();G.score+=10000;
-  if(D.toasts!==false)(G.tq=G.tq||[]).unshift('Daily challenge done! +10,000 and a gold star');(G.earned=G.earned||[]).unshift(["Today's challenge",'Done! A gold star for your calendar.']);SFX.cheer()}}
-function awards(){dailyCheck();if(!G.cowWon&&G.prevBest>0&&G.score>G.prevBest){if(D.cows<COWS.length){const i=D.cows;D.cows++;save();G.cowWon=COWS[i][0];G.cowIdx=i;toast('New high score! You won a fruit cow. See it after the game.')}else G.cowWon='done'}
+function dailyCheck(){if(!G.dailyCh||D.daily[today()])return;const[,st,n]=G.dailyCh;if((st==='score'?G.score:G.st[st])>=n){D.daily[today()]=1;save();G.score+=1000;
+  if(D.toasts!==false)(G.tq=G.tq||[]).unshift('Daily challenge done! +1,000 and a gold star');(G.earned=G.earned||[]).unshift(["Today's challenge",'Done! A gold star for your calendar.']);SFX.cheer()}}
+function awards(){dailyCheck();const cw=D.cowW;
+  if(!G.cowWon&&G.prevBest>0&&G.score>G.prevBest){G.cowWon=1;giveCow('New high score','New high score!')}
+  if(misDone(G.key).every(Boolean)&&!cw['mis_'+G.key]){cw['mis_'+G.key]=1;giveCow('All 3 missions done on '+th.name,'All missions done!')}
+  const stars=Object.keys(D.daily).length;if(Math.floor(stars/3)>(cw.daily||0)){cw.daily=Math.floor(stars/3);giveCow(stars+' daily gold stars','Gold star streak!')}
   for(const[id,t,d,f]of ACH)if(!D.ach[id]&&f(G)){D.ach[id]=1;save();(G.earned=G.earned||[]).push([t,d]);toast('Achievement: '+t)}}
 function misLine(){if(G.dailyCh&&!D.daily[today()]){const[,st,n,tx]=G.dailyCh;return "Today's challenge: "+tx+(st==='score'?'':` (${Math.min(G.st[st],n)} of ${n})`)}
   return misLine0()}
@@ -718,7 +778,7 @@ const show=(id,on)=>$(id).classList.toggle('on',!!on);
 function start(key){th=T[key];G=fresh(key);buildFl(th);G.prevBest=D.best[key]||0;G.cq=[];G.celeb=null;G.cowWon=null;D.played[key]=1;save();paused=false;hudKey=misKey='';show('menu',0);show('pause',0);show('over',0);
   HOL=holiday();const dc=todaysCh();if(dc[0]===key&&!D.daily[today()])G.dailyCh=dc;
   say(HOL?HOL.hi:key==='rock'?'Welcome to your stage, Shonna!':'Have fun, Shonna!');say(th.name);fit();musicStart(key);$('bPause').textContent='Pause'}
-function endGame(){G.over=true;musicStop();awards();const b=D.best[G.key]||0,nb=G.score>b;if(nb){D.best[G.key]=G.score;save()}
+function endGame(){G.over=true;musicStop();if(!D.cowW['first_'+G.key]){D.cowW['first_'+G.key]=1;giveCow('First game on '+th.name,'')}awards();const b=D.best[G.key]||0,nb=G.score>b;if(nb){D.best[G.key]=G.score;save()}
   $('ovTitle').textContent=nb&&G.score>0?'New high score, Shonna!':'Great game, Shonna!';$('ovTxt').textContent=`You scored ${fmt(G.score)} on ${th.name}.`+(nb?'':` Best so far: ${fmt(b)}.`);misList($('oMis'),G);prepSave();renderEarn();show('over',1);renderCards()}
 function menu(){paused=true;musicStop();if(G&&!G.over&&G.score>(D.best[G.key]||0)){D.best[G.key]=G.score;save()}show('pause',0);show('over',0);show('menu',1);renderCards()}
 function setPause(p){if(!G||G.over)return;paused=p;if(p){misList($('pMis'),G);musicStop()}else musicStart(G.key);show('pause',p);$('bPause').textContent=p?'Resume':'Pause';fl.forEach(f=>f.on=false)}
@@ -762,7 +822,7 @@ function renderDaily(){const ch=todaysCh(),done=D.daily[today()],d=new Date(),y=
   let cal='SMTWTFS'.split('').map(x=>`<u>${x}</u>`).join('');for(let i=0;i<first;i++)cal+='<i></i>';
   for(let k=1;k<=n;k++){const key=pre+String(k).padStart(2,'0');cal+=`<i class="${D.daily[key]?'got':''}${k===d.getDate()?' now':''}">${D.daily[key]?'&#9733;':k}</i>`}
   const cnt=Object.keys(D.daily).filter(k=>k.startsWith(pre)).length;
-  $('daily').innerHTML=`<div class="dl"><b>Today's challenge</b><p>${esc(ch[3])}</p>${done?'<p class="ok">Done! You earned today\'s gold star. Come back tomorrow for a new one.</p>':'<button class="big" id="bDaily">Play it</button><p style="font-size:15px;opacity:.8;margin-top:8px">Finish it in one game for 10,000 bonus points and a gold star.</p>'}</div>
+  $('daily').innerHTML=`<div class="dl"><b>Today's challenge</b><p>${esc(ch[3])}</p>${done?'<p class="ok">Done! You earned today\'s gold star. Come back tomorrow for a new one.</p>':'<button class="big" id="bDaily">Play it</button><p style="font-size:15px;opacity:.8;margin-top:8px">Finish it in one game for 1,000 bonus points and a gold star.</p>'}</div>
   <div class="dc"><b>${esc(d.toLocaleDateString(undefined,{month:'long'}))}: ${cnt} gold star${cnt===1?'':'s'}</b><div class="cal">${cal}</div></div>`;
   if(!done)$('bDaily').onclick=()=>{ac();start(ch[0])}}
 function renderCards(){HOL=holiday();$('hol').textContent=HOL?HOL.hi:'';renderDaily();renderCollBtn();const un=unlocked();$('cards').innerHTML=KEYS.map(k=>{const lk=T[k].secret&&!un,d=misDone(k).filter(Boolean).length;
