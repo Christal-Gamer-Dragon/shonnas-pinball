@@ -78,6 +78,13 @@ body.bigmode .tg{min-height:60px;font-size:20px}
 .lbt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;color:var(--acc)}
 .lbt td.r{width:2.5em;color:#b9a9d6;font-weight:700}.lbt td.d{text-align:right;color:#b9a9d6;font-size:14px;white-space:nowrap}
 .lbt tr.me td{background:#ff7aa822}
+.hol{margin:0 0 4px;font-size:20px;color:#7dffa1;font-weight:700}.hol:empty{display:none}
+.daily{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;background:#ffffff10;border-radius:20px;padding:16px;margin:0 0 18px;border:2px solid #ffcf4a55}
+@media(max-width:640px){.daily{grid-template-columns:1fr}}
+.dl b{font-size:20px;color:var(--acc)}.dl p{margin:4px 0 10px;font-size:18px;line-height:1.35}.dl .ok{color:#7dffa1;font-weight:600}.dl .big{margin:0;width:auto;padding:10px 28px}
+.dc b{font-size:16px}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center;font-size:13px}
+.cal u{text-decoration:none;opacity:.6;font-size:12px}.cal i{font-style:normal;border-radius:8px;padding:3px 0;background:#ffffff0a;color:#b9a9d6}.cal i:empty{background:none}
+.cal i.got{background:var(--acc);color:#3a1d00;font-weight:700}.cal i.now{outline:2px solid var(--pink)}
 h2.sec{font-size:26px;margin:0 0 4px;color:var(--pink)}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -124,8 +131,10 @@ kbd{background:#fff2;border-radius:6px;padding:1px 7px;font:inherit;font-weight:
 <div class="ov on" id="menu"><div class="in">
   <h1>Shonna's Pinball Party</h1>
   <p class="ded">Made with love, just for Shonna.</p>
+  <p class="hol" id="hol"></p>
   <p class="sub">Pick any table, any time. Finish missions to unlock a secret fifth table.</p>
   <div class="set" data-set></div>
+  <div class="daily" id="daily"></div>
   <button class="collbtn lbbtn" id="bLb"><span class="t"><b>Leaderboard</b><small>See everyone's best scores</small></span></button>
   <button class="collbtn" id="bColl"><canvas id="collIcon" width="88" height="88"></canvas><span class="t"><b>Cow Collection and Achievements</b><small id="collCount"></small></span></button>
   <div class="grid" id="cards"></div>
@@ -377,7 +386,27 @@ const ACH=[
   ['s200','Pinball wizard','Score 200,000 in one game',G=>G.score>=200000],
   ['cow1','First little cow','Win your first fruit cow',()=>D.cows>=1],
   ['cow6','Cow herd','Collect 6 fruit cows',()=>D.cows>=6],
-  ['cow12','Whole herd','Collect all 12 fruit cows',()=>D.cows>=12]];
+  ['cow12','Whole herd','Collect all 12 fruit cows',()=>D.cows>=12],
+  ['daily1','Daily star','Finish a daily challenge',()=>Object.keys(D.daily||{}).length>=1],
+  ['daily7','Star week','Earn 7 daily gold stars',()=>Object.keys(D.daily||{}).length>=7]];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const CH=[['space','score',30000,'Score 30,000 on Alien Invasion'],['space','hole',2,'Blow up 2 aliens in the roundabout on Alien Invasion'],['space','mover',3,'Zap the flying saucer 3 times'],['space','warp',2,'Travel through the wormhole twice'],
+  ['cars','score',30000,'Score 30,000 on Speedway Rush'],['cars','turbo',4,'Hit 4 turbo boosts on Speedway Rush'],['cars','hole',1,'Make a pit stop on Speedway Rush'],['cars','mover',3,'Overtake the red race car 3 times'],
+  ['cows','score',30000,'Score 30,000 on the Fruit Farm'],['cows','hole',2,'Fill the milk bucket twice on the Fruit Farm'],['cows','wake',1,'Wake up the sleepy cow on the Fruit Farm'],['cows','mover',3,'Say hi to the melon cow 3 times'],
+  ['agent','score',30000,'Score 30,000 on Secret Agent'],['agent','hole',2,'Crack the vault twice on Secret Agent'],['agent','chase',1,'Escape through the hatch on Secret Agent'],['agent','mover',3,'Catch the briefcase 3 times']];
+function todaysCh(){let h=7;for(const ch of today())h=(h*131+ch.charCodeAt(0))%1000003;return CH[h%CH.length]}
+function holiday(){if(D.holiday===false)return null;const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+  const f=new Date(d.getFullYear(),4,1).getDay(),md=1+(7-f)%7+7;
+  if(m===5&&day>=md-6&&day<=md)return{hi:"Happy Mother's Day, Shonna!",lights:['#ff7aa8','#ffd6e4','#ffcf4a'],fall:'heart'};
+  if(m===12)return{hi:'Merry Christmas, Shonna!',lights:['#ff3b3b','#3dff6e','#ffd23f','#58e0ff'],fall:'snow'};
+  if(m===1&&day<=3)return{hi:'Happy New Year, Shonna!',lights:['#ffd23f','#ffffff','#ff7aa8'],fall:'confetti'};
+  if(m===2&&day<=14)return{hi:"Happy Valentine's Day, Shonna!",lights:['#ff3b6b','#ff9ac0','#ffffff'],fall:'heart'};
+  if(m===3&&day>=10&&day<=17)return{hi:"Happy St. Patrick's Day, Shonna!",lights:['#3dd65a','#ffd23f'],fall:'clover'};
+  if(m===7&&day<=4)return{hi:'Happy Fourth of July, Shonna!',lights:['#ff3b3b','#ffffff','#3b6bff'],fall:'star'};
+  if(m===10&&day>=15)return{hi:'Happy Halloween, Shonna!',lights:['#ff8a1f','#9b4dff','#7dff6b'],fall:'bat'};
+  if(m===11&&day>=20)return{hi:'Happy Thanksgiving, Shonna!',lights:['#ff8a1f','#ffd23f','#c0392b'],fall:'leaf'};
+  return null}
 
 /* ---------- missions ---------- */
 const MIS={
@@ -388,10 +417,10 @@ const MIS={
   rock:[['crowd',1,'Fill the crowd meter'],['solo',5,'Hit 5 glowing speakers during guitar solos'],['score',100000,'Score 100,000 points']]};
 
 /* ---------- saved settings ---------- */
-let D={best:{},mis:{},music:true,sound:true,big:false,lb:{},name:'Shonna',toasts:true};
+let D={best:{},mis:{},music:true,sound:true,big:false,lb:{},name:'Shonna',toasts:true,daily:{},holiday:true};
 try{Object.assign(D,JSON.parse(localStorage.getItem('shonnaPinball')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('shonnaPinball',JSON.stringify(D))}catch(e){}};
-D.m2=D.m2||{};D.ach=D.ach||{};D.played=D.played||{};D.cows=D.cows||0;const misDone=k=>D.m2[k]||(D.m2[k]=[0,0,0]);
+D.m2=D.m2||{};D.daily=D.daily||{};let HOL=null;D.ach=D.ach||{};D.played=D.played||{};D.cows=D.cows||0;const misDone=k=>D.m2[k]||(D.m2[k]=[0,0,0]);
 const totalDone=()=>KEYS.filter(k=>!T[k].secret).reduce((s,k)=>s+misDone(k).filter(Boolean).length,0);
 const unlocked=()=>totalDone()>=UNLOCK;
 const allDone=()=>KEYS.reduce((s,k)=>s+misDone(k).filter(Boolean).length,0);
@@ -418,15 +447,40 @@ function fresh(key){const t=T[key];return{key,score:0,ball:1,lives:5,mult:1,lane
 let AC=null,NOISE=null,DIST=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;NOISE=AC.createBuffer(1,n,n);const d=NOISE.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   DIST=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;DIST[i]=(3+40)*x*20*PI/180/(PI+40*Math.abs(x))}}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+let BUS=null;
+function sfx(){if(!BUS&&AC){const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AC.destination);const dry=AC.createGain();dry.connect(comp);
+  const rv=AC.createConvolver(),len=Math.floor(AC.sampleRate*1.1),b=AC.createBuffer(2,len,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  rv.buffer=b;const wet=AC.createGain();wet.gain.value=.16;rv.connect(wet);wet.connect(comp);BUS={dry,rv,in:AC.createGain()};BUS.in.connect(dry);BUS.in.connect(rv)}return BUS.in}
+function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function nz(t,d,vol,type,fq,q=1,delay=0){if(!D.sound||!AC)return;t+=delay;const s=AC.createBufferSource();s.buffer=NOISE;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fq;f.Q.value=q;const g=AC.createGain();env(g,t,.003,vol,d);s.connect(f);f.connect(g);g.connect(sfx());s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+function osc(t,type,f1,f2,d,vol,delay=0){if(!D.sound||!AC)return;t+=delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,.004,vol,d);o.connect(g);g.connect(sfx());o.start(t);o.stop(t+d+.05)}
+function cheer(vol=.22,dur=1.6){if(!D.sound||!AC)return;const t=AC.currentTime;for(const[fq,q]of[[900,.8],[1900,1.2]]){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;f.Q.value=q;
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.18);g.gain.setValueAtTime(vol,t+dur*.5);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=6+Math.random()*5;lg.gain.value=vol*.35;lfo.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(sfx());s.start(t);s.stop(t+dur+.1);lfo.start(t);lfo.stop(t+dur+.1)}
+  for(let k=0;k<3;k++)osc(t,'sine',2100+Math.random()*500,2700+Math.random()*400,.18,.03,.1+k*.25+Math.random()*.1)}
+function mooSound(){if(!D.sound||!AC)return;const t=AC.currentTime,d=1.1,o=AC.createOscillator(),vib=AC.createOscillator(),vg=AC.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(118,t);o.frequency.linearRampToValueAtTime(150,t+.25);o.frequency.linearRampToValueAtTime(138,t+.7);o.frequency.linearRampToValueAtTime(105,t+d);
+  vib.frequency.value=5.5;vg.gain.value=3;vib.connect(vg);vg.connect(o.frequency);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=2;lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(1300,t+.3);lp.frequency.linearRampToValueAtTime(600,t+d);
+  const f1=AC.createBiquadFilter();f1.type='peaking';f1.frequency.value=500;f1.gain.value=9;f1.Q.value=3;const f2=AC.createBiquadFilter();f2.type='peaking';f2.frequency.value=900;f2.gain.value=6;f2.Q.value=4;
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.32,t+.18);g.gain.setValueAtTime(.3,t+.75);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);
+  o.connect(lp);lp.connect(f1);f1.connect(f2);f2.connect(g);g.connect(sfx());o.start(t);vib.start(t);o.stop(t+d+.3);vib.stop(t+d+.3);nz(t,.5,.04,'bandpass',700,2,.1)}
 function tone(f,d,type='square',vol=.08,f2,delay=0,filt){if(!D.sound||!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(filt){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=filt;o.connect(lp);n=lp}n.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(filt){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=filt;o.connect(lp);n=lp}n.connect(g);g.connect(sfx());o.start(t);o.stop(t+d+.02)}
 function noise(t,d,vol,fq,out,lp){const s=AC.createBufferSource();s.buffer=NOISE;const f=AC.createBiquadFilter();f.type=lp?'lowpass':'highpass';f.frequency.value=fq;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
-const SFX={bump:()=>tone(520+Math.random()*80,.09,'square',.05),sling:()=>tone(300,.07,'square',.045),target:()=>tone(880,.12,'triangle',.08),lane:()=>tone(1200,.08,'sine',.07),
-  flip:()=>tone(140,.04,'square',.03),launch:()=>tone(180,.35,'sawtooth',.05,700,0,1500),drain:()=>tone(220,.6,'sawtooth',.06,70,0,900),
-  jack:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.08,0,i*.09)),
-  thunder:()=>{if(D.sound&&AC){noise(AC.currentTime,1.2,.35,500,AC.destination,true);tone(1800,.15,'sawtooth',.05,300)}},
-  zap:()=>tone(1400,.35,'sine',.09,160),vroom:()=>{tone(70,.5,'sawtooth',.08,240,0,900);tone(90,.5,'sawtooth',.05,300,.05,900)},
-  moo:()=>{tone(190,.7,'sawtooth',.11,120,0,700);tone(193,.7,'sawtooth',.06,118,0,500)},spy:()=>{tone(330,.15,'triangle',.08);tone(392,.15,'triangle',.08,0,.15);tone(494,.4,'triangle',.08,466,.3)},
+const T0=()=>AC?AC.currentTime:0;
+const SFX={bump:()=>{const t=T0();osc(t,'sine',320+Math.random()*40,70,.14,.38);nz(t,.05,.22,'bandpass',1800,1.2);osc(t,'triangle',1046,0,.18,.05,.01)},
+  sling:()=>{const t=T0();nz(t,.035,.28,'bandpass',3200,1.5);osc(t,'square',230,110,.06,.07)},
+  target:()=>{const t=T0();osc(t,'triangle',1318,0,.38,.1);osc(t,'sine',2637,0,.25,.04);nz(t,.02,.12,'highpass',4000)},
+  lane:()=>{const t=T0();osc(t,'sine',1568,0,.3,.08);osc(t,'sine',2093,0,.3,.05,.06)},
+  flip:()=>{const t=T0();nz(t,.04,.3,'bandpass',2600,1.1);osc(t,'sine',130,55,.07,.3);nz(t,.03,.12,'lowpass',500,1,.03)},
+  launch:()=>{const t=T0();osc(t,'sawtooth',90,620,.28,.05);nz(t,.35,.18,'bandpass',900,.8);nz(t,.03,.25,'bandpass',2500,1.2,.02)},
+  drain:()=>{const t=T0();[[392,370],[370,349],[349,262]].forEach(([a,b],i)=>osc(t,'triangle',a,b,i===2?.7:.28,.09,i*.3))},
+  cheer:()=>cheer(),
+  jack:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.08,0,i*.09));cheer(.18,1.4)},
+  thunder:()=>{const t=T0();nz(t,.08,.4,'highpass',2000);nz(t,1.6,.5,'lowpass',260,.7,.05);nz(t,1.0,.3,'lowpass',120,.7,.4)},
+  zap:()=>tone(1400,.35,'sine',.09,160),vroom:()=>{if(!D.sound||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),lfo=AC.createOscillator(),lg=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type=o2.type='sawtooth';o.frequency.setValueAtTime(60,t);o.frequency.exponentialRampToValueAtTime(220,t+.6);o2.frequency.setValueAtTime(61.5,t);o2.frequency.exponentialRampToValueAtTime(224,t+.6);lfo.frequency.value=28;lg.gain.value=.05;lfo.connect(lg);lg.connect(g.gain);lp.type='lowpass';lp.frequency.value=900;env(g,t,.05,.1,.65);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(sfx());for(const x of[o,o2,lfo]){x.start(t);x.stop(t+.8)}},
+  moo:()=>mooSound(),spy:()=>{tone(330,.15,'triangle',.08);tone(392,.15,'triangle',.08,0,.15);tone(494,.4,'triangle',.08,466,.3)},
   riff:()=>[0,3,5,7,10,12].forEach((s,i)=>tone(330*2**(s/12),.1,'sawtooth',.05,0,i*.06,2500))};
 
 const MUS={space:{bpm:126,prog:[40,40,43,45]},cars:{bpm:152,prog:[45,45,48,50]},cows:{bpm:120,prog:[43,47,48,50]},agent:{bpm:132,prog:[40,48,47,40]},rock:{bpm:142,prog:[45,43,41,43]}};
@@ -451,7 +505,7 @@ function hitSeg(b,ax,ay,bx,by,rad,e){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let 
   const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}return{nx,ny,vn}}
 function hitCirc(b,cx,cy,r,e,mvx=0){let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny),m=R+r;if(d>=m||d<1e-6)return null;nx/=d;ny/=d;b.x=cx+nx*m;b.y=cy+ny*m;
   const vn=(b.vx-mvx)*nx+b.vy*ny;if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}return{nx,ny,vn}}
-function add(n,x,y){const v=n*G.mult*(G.bonusT>0?2:1);G.score+=v;if(th.crowd&&G.bl.length){G.crowd+=n/200;if(G.crowd>=100){G.crowd=0;G.st.crowd++;say('The crowd goes wild!');if(G.bonusT<=0)startBonus()}}G.pops.push({x,y,txt:'+'+fmt(v),t:0});
+function add(n,x,y){const v=n*G.mult*(G.bonusT>0?2:1);G.score+=v;if(th.crowd&&G.bl.length){G.crowd+=n/200;if(G.crowd>=100){G.crowd=0;G.st.crowd++;say('The crowd goes wild!');SFX.cheer();if(G.bonusT<=0)startBonus()}}G.pops.push({x,y,txt:'+'+fmt(v),t:0});
   if(G.score>=G.next){G.lives++;G.next+=40000;say('Extra ball!');SFX.jack()}}
 function say(m){G.mq.push(m);if(G.mq.length>4)G.mq.shift()}
 const newBall=(x,y,vx,vy,inLane)=>({x,y,vx,vy,inLane,still:0,cap:null,cool:0,pc:0,rc:0,wc:0,ramp:null,beam:null});
@@ -556,8 +610,21 @@ function drawBarn(c,x,y,locked){c.save();c.strokeStyle='#6b3f33';c.lineWidth=2;c
 function drawSleepy(c,x,y,S){cow(c,x,y,18,'#ffffff','#5a4545',null);if(S.awake<=0){c.fillStyle='#fff';for(const s of[-1,1]){c.beginPath();c.arc(x+s*6,y-2,3,0,7);c.fill()}c.strokeStyle='#3a2420';c.lineWidth=1.6;for(const s of[-1,1]){c.beginPath();c.arc(x+s*6,y-3,2.6,.2,PI-.2);c.stroke()}
   c.fillStyle='#6b6bd6';c.font='700 12px Fredoka,sans-serif';c.textAlign='center';const z=(S.t*0.8)%1;c.globalAlpha=1-z;c.fillText('z',x+16+z*8,y-20-z*14);c.globalAlpha=1;c.fillText('Z',x+24,y-30)}else heart(c,x+18,y-22,10,'#ff7fa8')}
 function drawBall(c,x,y){const g=c.createRadialGradient(x-3,y-4,1,x,y,R);g.addColorStop(0,th.ball[0]);g.addColorStop(1,th.ball[1]);c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill();c.strokeStyle='#0005';c.lineWidth=1;c.stroke()}
+function drawHol(c,t){const h=HOL;c.save();
+  for(let i=0;i<26;i++){const bat=h.fall==='bat';if(bat&&i%3)continue;const sp=30+(i%5)*9,X=bat?((t*(40+i%4*10)+i*90)%520)-30:((i*89.7)%440)+20+Math.sin(t*.6+i)*14,y=bat?120+((i*71)%380)+Math.sin(t*2+i)*10:((t*sp+i*61)%840)-20;c.globalAlpha=.75;
+    switch(h.fall){case'snow':c.fillStyle='#fff';c.strokeStyle='rgba(110,140,190,.55)';c.lineWidth=1;c.beginPath();c.arc(X,y,1.6+(i%3),0,7);c.fill();c.stroke();break;
+    case'heart':heart(c,X,y,7+(i%3)*2,['#ff7aa8','#ff3b6b','#ffb3cf'][i%3]);break;
+    case'confetti':c.fillStyle=h.lights[i%3];c.save();c.translate(X,y);c.rotate(t*3+i);c.fillRect(-3,-1.5,6,3);c.restore();break;
+    case'clover':c.fillStyle='#3dd65a';for(let k=0;k<3;k++){c.beginPath();c.arc(X+Math.cos(k*2.1)*3,y+Math.sin(k*2.1)*3,3,0,7);c.fill()}break;
+    case'star':star(c,X,y,5,2);c.fillStyle=h.lights[i%3];c.fill();break;
+    case'leaf':c.fillStyle=h.lights[i%3];ell(c,X,y,5,3,t*2+i);c.fill();break;
+    case'bat':{const f=Math.sin(t*12+i)*4;c.fillStyle='#1a1020';c.beginPath();c.moveTo(X,y);c.lineTo(X-12,y-4-f);c.lineTo(X-6,y+2);c.lineTo(X,y-1);c.lineTo(X+6,y+2);c.lineTo(X+12,y-4-f);c.closePath();c.fill();c.beginPath();c.arc(X,y,3,0,7);c.fill()}}}
+  c.globalAlpha=1;
+  for(let i=1;i<ARC.length-1;i++){const[ax,ay]=ARC[i],x=ax+(245-ax)*.045,y=ay+(245-ay)*.045,col=h.lights[(i+Math.floor(t*2))%h.lights.length];glow(c,x,y,9,col+'aa');c.fillStyle=col;c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+  if(h.fall==='bat')for(const x of[45,390]){c.fillStyle='#ff8a1f';ell(c,x,772,15,12);c.fill();c.strokeStyle='#c25e00';c.lineWidth=1.5;ell(c,x,772,6,12);c.stroke();c.fillStyle='#3a7a2a';c.fillRect(x-2,757,4,6);c.fillStyle='#ffe14d';c.beginPath();c.moveTo(x-7,768);c.lineTo(x-3,764);c.lineTo(x-3,769);c.moveTo(x+7,768);c.lineTo(x+3,764);c.lineTo(x+3,769);c.moveTo(x-6,775);c.lineTo(x+6,775);c.lineTo(x,779);c.fill()}
+  c.restore()}
 function render(c,S,preview){
-  c.drawImage(bake(th),0,0,W,H);
+  c.drawImage(bake(th),0,0,W,H);if(HOL)drawHol(c,S.t);
   if(th.pads)th.pads.forEach(([x,y],i)=>th.padDraw(c,x,y,S.t,S.padLit[i]>0));
   th.holeDraw(c,th.hole.x,th.hole.y,S.t,S.holeFx);
   LANE.forEach(([x,y],i)=>th.lanes(c,x,y,S.lanes[i],i));
@@ -620,9 +687,13 @@ function renderEarn(){const e=$('ovEarn');let h='';if(G.cowIdx!==undefined){cons
   if(G.earned&&G.earned.length)h+=`<ul class="ml">${G.earned.map(([t,d])=>`<li class="done"><span><b>${esc(t)}</b><br>${esc(d)}</span><em>New</em></li>`).join('')}</ul>`;e.innerHTML=h;
   if(G.cowIdx!==undefined){const k=COWS[G.cowIdx],c=$('wonCow').getContext('2d');heart(c,120,124,200,'#ffd6e4');cow(c,120,128,72,k[1],k[2],k[3]);SFX.jack()}}
 function toast(t){if(D.toasts===false)return;(G.tq=G.tq||[]).push(t)}
-function awards(){if(!G.cowWon&&G.prevBest>0&&G.score>G.prevBest){if(D.cows<COWS.length){const i=D.cows;D.cows++;save();G.cowWon=COWS[i][0];G.cowIdx=i;toast('New high score! You won a fruit cow. See it after the game.')}else G.cowWon='done'}
+function dailyCheck(){if(!G.dailyCh||D.daily[today()])return;const[,st,n]=G.dailyCh;if((st==='score'?G.score:G.st[st])>=n){D.daily[today()]=1;save();G.score+=10000;
+  if(D.toasts!==false)(G.tq=G.tq||[]).unshift('Daily challenge done! +10,000 and a gold star');(G.earned=G.earned||[]).unshift(["Today's challenge",'Done! A gold star for your calendar.']);SFX.cheer()}}
+function awards(){dailyCheck();if(!G.cowWon&&G.prevBest>0&&G.score>G.prevBest){if(D.cows<COWS.length){const i=D.cows;D.cows++;save();G.cowWon=COWS[i][0];G.cowIdx=i;toast('New high score! You won a fruit cow. See it after the game.')}else G.cowWon='done'}
   for(const[id,t,d,f]of ACH)if(!D.ach[id]&&f(G)){D.ach[id]=1;save();(G.earned=G.earned||[]).push([t,d]);toast('Achievement: '+t)}}
-function misLine(){const done=misDone(G.key),i=done.findIndex(v=>!v);if(i<0)return 'All 3 missions on this table are done. Nice work, Shonna!';
+function misLine(){if(G.dailyCh&&!D.daily[today()]){const[,st,n,tx]=G.dailyCh;return "Today's challenge: "+tx+(st==='score'?'':` (${Math.min(G.st[st],n)} of ${n})`)}
+  return misLine0()}
+function misLine0(){const done=misDone(G.key),i=done.findIndex(v=>!v);if(i<0)return 'All 3 missions on this table are done. Nice work, Shonna!';
   const m=MIS[G.key][i];return `Mission ${i+1} of 3: ${m[2]}`+(m[0]==='score'||m[1]===1?'':` (${Math.min(prog(m,G),m[1])} of ${m[1]})`)}
 function misList(el,S){const done=misDone(S.key);el.innerHTML=MIS[S.key].map((m,i)=>`<li class="${done[i]?'done':''}"><span>${m[2]}</span><em>${done[i]?'Done':m[0]==='score'?fmt(S.score)+' so far':Math.min(prog(m,S),m[1])+' of '+m[1]}</em></li>`).join('')}
 
@@ -645,14 +716,15 @@ requestAnimationFrame(frame);
 /* ---------- screens ---------- */
 const show=(id,on)=>$(id).classList.toggle('on',!!on);
 function start(key){th=T[key];G=fresh(key);buildFl(th);G.prevBest=D.best[key]||0;G.cq=[];G.celeb=null;G.cowWon=null;D.played[key]=1;save();paused=false;hudKey=misKey='';show('menu',0);show('pause',0);show('over',0);
-  say(key==='rock'?'Welcome to your stage, Shonna!':'Have fun, Shonna!');say(th.name);fit();musicStart(key);$('bPause').textContent='Pause'}
+  HOL=holiday();const dc=todaysCh();if(dc[0]===key&&!D.daily[today()])G.dailyCh=dc;
+  say(HOL?HOL.hi:key==='rock'?'Welcome to your stage, Shonna!':'Have fun, Shonna!');say(th.name);fit();musicStart(key);$('bPause').textContent='Pause'}
 function endGame(){G.over=true;musicStop();awards();const b=D.best[G.key]||0,nb=G.score>b;if(nb){D.best[G.key]=G.score;save()}
   $('ovTitle').textContent=nb&&G.score>0?'New high score, Shonna!':'Great game, Shonna!';$('ovTxt').textContent=`You scored ${fmt(G.score)} on ${th.name}.`+(nb?'':` Best so far: ${fmt(b)}.`);misList($('oMis'),G);prepSave();renderEarn();show('over',1);renderCards()}
 function menu(){paused=true;musicStop();if(G&&!G.over&&G.score>(D.best[G.key]||0)){D.best[G.key]=G.score;save()}show('pause',0);show('over',0);show('menu',1);renderCards()}
 function setPause(p){if(!G||G.over)return;paused=p;if(p){misList($('pMis'),G);musicStop()}else musicStart(G.key);show('pause',p);$('bPause').textContent=p?'Resume':'Pause';fl.forEach(f=>f.on=false)}
 
-function renderSet(){document.querySelectorAll('[data-set]').forEach(el=>{el.innerHTML=`<button class="tg" data-k="music">Rock music: <b>${D.music?'On':'Off'}</b></button><button class="tg" data-k="sound">Sound effects: <b>${D.sound?'On':'Off'}</b></button><button class="tg" data-k="big">Big buttons: <b>${D.big?'On':'Off'}</b></button><button class="tg" data-k="toasts">Achievement pop-ups: <b>${D.toasts!==false?'On':'Off'}</b></button>`;
-  el.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;D[k]=!D[k];save();ac();document.body.classList.toggle('bigmode',D.big);renderSet();fit();if(k==='music'&&G&&!paused&&!G.over){D.music?musicStart(G.key):musicStop()}})})}
+function renderSet(){document.querySelectorAll('[data-set]').forEach(el=>{el.innerHTML=`<button class="tg" data-k="music">Rock music: <b>${D.music?'On':'Off'}</b></button><button class="tg" data-k="sound">Sound effects: <b>${D.sound?'On':'Off'}</b></button><button class="tg" data-k="big">Big buttons: <b>${D.big?'On':'Off'}</b></button><button class="tg" data-k="holiday">Holiday decorations: <b>${D.holiday!==false?'On':'Off'}</b></button><button class="tg" data-k="toasts">Achievement pop-ups: <b>${D.toasts!==false?'On':'Off'}</b></button>`;
+  el.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;D[k]=!D[k];save();ac();document.body.classList.toggle('bigmode',D.big);renderSet();fit();if(k==='holiday'){HOL=holiday();renderCards()}if(k==='music'&&G&&!paused&&!G.over){D.music?musicStart(G.key):musicStop()}})})}
 document.body.classList.toggle('bigmode',D.big);renderSet();
 
 function renderColl(){$('cowN').textContent=D.cows;$('cowGrid').innerHTML=COWS.map((k,i)=>`<div class="cowc${i<D.cows?'':' lock'}"><canvas width="160" height="160"></canvas>${i<D.cows?k[0]:'Mystery cow'}</div>`).join('');
@@ -686,7 +758,14 @@ async function doSave(){const n=cleanName($('lbName').value);if(!n){$('lbMsg').t
   D.name=n;save();$('bLbSave').disabled=true;$('lbName').disabled=true;$('lbMsg').textContent='Saving...';const k=G.key,sc=Math.floor(G.score);const r=await lbSubmit(k,n,sc);lbMine={key:k,name:n,score:sc};
   $('lbMsg').innerHTML=(r==='failed'?'Saved on this device. The online leaderboard could not be reached, so it was not shared this time. ':r==='online'?'Saved for everyone to see! ':'Saved! ')+'<button class="tg" id="bSeeLb" style="margin-top:6px">See the leaderboard</button>';
   $('bSeeLb').onclick=()=>{lbTab=k;show('over',0);menu();show('lbov',1);renderLb()}}
-function renderCards(){renderCollBtn();const un=unlocked();$('cards').innerHTML=KEYS.map(k=>{const lk=T[k].secret&&!un,d=misDone(k).filter(Boolean).length;
+function renderDaily(){const ch=todaysCh(),done=D.daily[today()],d=new Date(),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),first=new Date(y,m,1).getDay(),pre=ymd(d).slice(0,8);
+  let cal='SMTWTFS'.split('').map(x=>`<u>${x}</u>`).join('');for(let i=0;i<first;i++)cal+='<i></i>';
+  for(let k=1;k<=n;k++){const key=pre+String(k).padStart(2,'0');cal+=`<i class="${D.daily[key]?'got':''}${k===d.getDate()?' now':''}">${D.daily[key]?'&#9733;':k}</i>`}
+  const cnt=Object.keys(D.daily).filter(k=>k.startsWith(pre)).length;
+  $('daily').innerHTML=`<div class="dl"><b>Today's challenge</b><p>${esc(ch[3])}</p>${done?'<p class="ok">Done! You earned today\'s gold star. Come back tomorrow for a new one.</p>':'<button class="big" id="bDaily">Play it</button><p style="font-size:15px;opacity:.8;margin-top:8px">Finish it in one game for 10,000 bonus points and a gold star.</p>'}</div>
+  <div class="dc"><b>${esc(d.toLocaleDateString(undefined,{month:'long'}))}: ${cnt} gold star${cnt===1?'':'s'}</b><div class="cal">${cal}</div></div>`;
+  if(!done)$('bDaily').onclick=()=>{ac();start(ch[0])}}
+function renderCards(){HOL=holiday();$('hol').textContent=HOL?HOL.hi:'';renderDaily();renderCollBtn();const un=unlocked();$('cards').innerHTML=KEYS.map(k=>{const lk=T[k].secret&&!un,d=misDone(k).filter(Boolean).length;
   return `<button class="card${lk?' locked':''}" data-k="${k}"${lk?' aria-disabled="true"':''}><canvas width="480" height="640"></canvas>${lk?`<div class="lock">Secret table<br>Finish ${UNLOCK} missions to unlock<br>(${Math.min(totalDone(),UNLOCK)} of ${UNLOCK} done)</div>`:''}<b>${lk?'Secret table':T[k].name}</b><span>${lk?'Complete missions on the other tables to open it.':T[k].tag}</span><i>Missions ${d} of 3 · Best ${fmt(D.best[k]||0)}</i></button>`}).join('');
   document.querySelectorAll('.card').forEach(b=>{const k=b.dataset.k,c=b.querySelector('canvas').getContext('2d'),keep=th,lk=b.classList.contains('locked');th=T[k];
     buildFl(th);const S=fresh(k);S.bl=[newBall(300,540,0,0,false)];S.ready=false;S.lanes=[1,0,1];S.tg[0]=1;S.mx=150;
